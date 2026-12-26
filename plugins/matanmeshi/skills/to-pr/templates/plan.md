@@ -1,9 +1,10 @@
 ---
-to-pr-plan: 2
+to-pr-plan: 3
 run: <YYYY-MM-DD>_<short-name>
 status: executing | blocked | over-budget | reviewing | ci
 branch: to-pr/<run-id>
 worktree: .claude/worktrees/<run-id>
+specs_in_git: false
 base: origin/<default-branch>
 cap_usd: <cap>
 ---

@@ -16,7 +16,7 @@
 ## The loop, per step
 
 1. **Budget**: `cost.py check` with the step's estimate (budget.md). Over: halt.
-2. **Brief**: for a subagent, write `specs/<run-id>/.work/<step>-brief.md` from [templates/brief.md](../templates/brief.md):
+2. **Brief**: for a subagent, write `<run folder>/.work/<step>-brief.md` from [templates/brief.md](../templates/brief.md):
    the goal, the requirement ids and their acceptance criteria quoted from the spec, the files to start from,
    the repo rules that apply, the commands to run, and where to write its report. Include only what the step
    needs; the subagent reads the code itself.
@@ -28,15 +28,15 @@
    tests). Read the report: it ends with what was run and the outcome.
 5. **Record**: check the step in `plan.md`, fill its commit and verification rows, update "Resume here". Only the
    orchestrator edits `plan.md`.
-6. **Commit**: the step's changes and `plan.md` together, with a message that says what changed and why. Push
+6. **Commit**: the step's changes (and `plan.md` when tracked), with a message that says what changed and why. Push
    when the plan says (at least before Phase 6).
 
 ## When a step fails
 
 A step whose checks fail gets up to **3 fix attempts** (by its owner, or a fresh fix subagent at high effort with
 the failure output and the report). Still red: mark it `blocked` in `plan.md` with what was tried and the last
-error, commit, and halt for the user. A regression the branch caused is fixed or reverted, never left. A bug
-that was already there before the branch is recorded under "Pre-existing bugs" with evidence and left alone,
+error, commit (when tracked), and halt for the user. A regression the branch caused is fixed or reverted, never
+left. A bug that was already there before the branch is recorded under "Pre-existing bugs" with evidence and left alone,
 unless a requirement can't be met without fixing it (then it becomes a step).
 
 ## Subagent rules (copied into every brief)

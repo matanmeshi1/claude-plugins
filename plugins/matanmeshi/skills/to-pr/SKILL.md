@@ -7,9 +7,15 @@ disable-model-invocation: true
 # to-pr: from an idea to a green PR
 
 You are the **orchestrator** of a run. A run turns its input into a spec, a plan, and one PR (several only when
-the spec says so), in the repository the session is in. Everything the run knows lives in two files on its
-branch, `specs/<YYYY-MM-DD>_<short-name>/spec.md` and `plan.md`; the folder's name is the **run id**. `plan.md`
-is the single source of truth: after a compaction, a resume or any doubt, re-read it before acting.
+the spec says so), in the repository the session is in. Everything the run knows lives in two files,
+`spec.md` and `plan.md`, in the **run folder** `specs/<YYYY-MM-DD>_<short-name>/`; the folder's name is the
+**run id**. Where the run folder lives depends on the project's **spec tracking** setting (Phase 0):
+
+- **untracked** (the default): in the main checkout, hidden from git by `.git/info/exclude`; never committed, so
+  the run resumes only on this machine.
+- **tracked**: in the run's worktree, committed on its branch and part of the PR.
+
+`plan.md` is the single source of truth: after a compaction, a resume or any doubt, re-read it before acting.
 
 `<skill>` below is this skill's folder (the one holding this file). The scripts need only `python3`.
 
@@ -31,7 +37,8 @@ is the single source of truth: after a compaction, a resume or any doubt, re-rea
 ## Phase 0: orient
 
 1. Read the input. If it names a `specs/<folder>` with a `plan.md`, or is `resume`, this is a **resume**. Find the
-   plan: in this repo's worktrees (`git worktree list`, then `specs/*/plan.md` in each), else on its branches
+   plan: in the main checkout's `specs/*/plan.md`, in this repo's worktrees (`git worktree list`, then
+   `specs/*/plan.md` in each), else on its branches
    (`git fetch origin`, then `git ls-tree -r --name-only <branch> specs/` for the branches named `to-pr/*`).
    A run is finished once its PR is merged or closed (`gh pr list --head to-pr/<run-id> --state all`), or its
    plan says `done` (plans before format 2). Keep the unfinished ones, or the one named; several: ask which. Re-enter its worktree, recreating
@@ -39,12 +46,17 @@ is the single source of truth: after a compaction, a resume or any doubt, re-rea
    `EnterWorktree` steps). Print the marker (step 2), read `plan.md`'s "Resume here" note, and continue at the
    first unchecked step. A plan or spec from an older version of this skill (a lower `to-pr-plan` /
    `to-pr-spec` number than the templates') is read as it is, its sections matched by name, and kept in its
-   own format.
+   own format; plans before format 3 have no `specs_in_git` and are tracked.
 2. A new run: pick the run id (today's date and 2–4 kebab-case words) and print the marker:
    `python3 <skill>/scripts/cost.py mark <run-id>`. Every session of the run prints it once, first thing; it is
    how the budget is measured.
-3. Note `git status --porcelain` of the checkout, so Phase 3 knows which changes are the run's.
-4. Check the grilling skills exist: `mattpocock-skills:grilling` and `mattpocock-skills:domain-modeling` in the
+3. Read the project's spec tracking: `python3 <skill>/scripts/project_config.py get track_specs`. `unset` means
+   this is the first run in this project: ask the user once (with `AskUserQuestion`) whether specs and plans
+   should be committed to git, "No (recommended default): kept locally, out of git and the PR" first, and store
+   the answer with `project_config.py set track_specs true|false`. Every later run in the project uses it
+   silently; the user changes it by asking, which reruns `set`.
+4. Note `git status --porcelain` of the checkout, so Phase 3 knows which changes are the run's.
+5. Check the grilling skills exist: `mattpocock-skills:grilling` and `mattpocock-skills:domain-modeling` in the
    available skills. Missing: tell the user to run `/plugin install mattpocock-skills@claude-plugins-official`
    and stop.
 
@@ -78,21 +90,24 @@ and the user confirmed the shared understanding.
 
 1. Write `spec.md` and `plan.md` from [templates/spec.md](templates/spec.md) and [templates/plan.md](templates/plan.md).
    Every requirement gets at least one row in the plan's verification table. Plan steps follow
-   [references/execution.md](references/execution.md).
+   [references/execution.md](references/execution.md). Untracked: add `specs/<run-id>/` to `.git/info/exclude`
+   before writing them (the file is shared by every worktree), so they never show up as changes.
 2. Show the user the spec's requirements, the plan's steps and the cap, and get their approval: the run's one
    approval gate. Changes they ask for go into the files first.
 3. Create the branch and worktree: `git fetch origin`, then
    `git worktree add .claude/worktrees/<run-id> -b to-pr/<run-id> origin/<default-branch>`
    (the branch is always `to-pr/<run-id>`, so a resume can find it). If `git check-ignore -q
    .claude/worktrees` fails, add `.claude/worktrees/` to `.git/info/exclude`. Switch the session into it with the
-   `EnterWorktree` tool (`path`); without that tool, `cd` there and use absolute paths. Add `specs/<run-id>/.work/`
-   to `.git/info/exclude` (briefs and reports, never committed). Move the run's files into the worktree: the
-   spec folder, and the glossary or ADR edits grilling made (`git diff -- <files> | git -C <worktree> apply`,
+   `EnterWorktree` tool (`path`); without that tool, `cd` there and use absolute paths.
+   **Untracked**: the run folder stays in the main checkout, reached by its absolute path. **Tracked**: add `specs/<run-id>/.work/` to
+   `.git/info/exclude` (briefs and reports, never committed) and move the run folder into the worktree.
+   Either way, move grilling's glossary or ADR edits into the worktree (`git diff -- <files> | git -C <worktree> apply`,
    then `git restore <files>` in the main checkout, but only for files that were clean in Phase 0's
    `git status`; a file the user had already changed keeps their change, and the run's edit is copied by hand).
-   Commit them (`spec: <title>`).
+   Commit what moved (`spec: <title>`); with nothing to move, there's no commit yet.
 
-Done when: both files are committed on the run's branch in its worktree, and the user approved them.
+Done when: the user approved both files, they sit in the run folder (committed on the run's branch when
+tracked), and `plan.md`'s front matter records `specs_in_git`.
 
 ## Phase 4: execute
 
@@ -112,14 +127,15 @@ Done when: no review finding marked must-fix is open, and every finding is recor
 
 ## Phase 6: PR and CI
 
-Before the push that opens the PR, bring `plan.md` up to date in that push: status `ci`, every step up to the
+Before the push that opens the PR, bring `plan.md` up to date (when tracked, in that push): status `ci`, every step up to the
 reviews checked, the budget table's actuals so far, and "Resume here" saying the PR is open (found by its branch,
 `to-pr/<run-id>`) and that the wrap-up goes in a PR comment. Push, open the PR (or PRs in the spec's merge order)
 with the body described in [references/review-and-ci.md](references/review-and-ci.md), then work the CI loop
 there: at most 5 fix attempts, and stop at once on failures the branch didn't cause.
 
-From here on, **every push is a change CI must check**: `plan.md` changes only inside a CI fix's own commit, and
-nothing is pushed once CI is green, so a push never re-runs CI or dismisses a review just to record progress.
+From here on, **every push is a change CI must check**: nothing is pushed once CI is green, so a push never
+re-runs CI or dismisses a review just to record progress. A tracked `plan.md` changes only inside a CI fix's own
+commit; an untracked one is updated freely.
 
 Done when: CI is green and no automated comment needs a fix, or the loop stopped for a recorded reason.
 

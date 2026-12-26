@@ -25,7 +25,8 @@ open after that halt the run for the user. Record every finding and its outcome 
   merge order; dependent ones stacked (each based on the previous branch), independent ones based on the default
   branch; each body states the order and what must merge first.
 - **The body** follows the repo's PR template and its rules (`CLAUDE.md` sections it requires) first; with none,
-  the `mattpocock-skills:pr` skill's format if installed. It always carries: a link to `spec.md`, the summary,
+  the `mattpocock-skills:pr` skill's format if installed. It always carries: the spec (a link to `spec.md` when tracked; untracked, its goal and requirements in a
+  collapsed `<details>` block), the summary,
   the verification table's outcome (what was run, how the UI was checked), backward compatibility (what was
   checked, the result), the security review's outcome, pre-existing bugs found, and the run's cost.
 
@@ -36,7 +37,7 @@ open after that halt the run for the user. Record every finding and its outcome 
    (`gh pr view <pr> --comments`, `gh api repos/{owner}/{repo}/pulls/<pr>/comments`).
 2. Decide per failure or comment:
    - **Caused by the branch**: fix it through the execution loop, push. Each push that fixes something CI or a
-     bot reported is one **attempt**; record it in the plan's CI table in that same commit.
+     bot reported is one **attempt**; record it in the plan's CI table (when tracked, in that same commit).
    - **Not caused by the branch**: the same failure on the default branch's latest run, infrastructure or
      runner errors, missing secrets, a flaky test that passes on re-run, a broken workflow: **stop the loop**,
      put the evidence in the wrap-up comment (no commit), and tell the user. Re-running a job once to tell

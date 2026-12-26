@@ -22,9 +22,10 @@ Turns anything (text, a Jira or Trello ticket, a URL, files, an existing spec) i
 
 1. **Grill**: an interview until the design is clear, always covering backward compatibility, security,
    verification, PR split, rollout, and the budget (a recommended execution and cheaper options with costs).
-2. **Spec and plan**: `specs/<date>_<name>/spec.md` and `plan.md`, committed on the run's branch. The plan
-   tracks progress, budget, verification, review findings and CI attempts, so `/matanmeshi:to-pr resume` picks
-   up in a new session where the last one stopped.
+2. **Spec and plan**: `specs/<date>_<name>/spec.md` and `plan.md`. The plan tracks progress, budget,
+   verification, review findings and CI attempts, so `/matanmeshi:to-pr resume` picks up in a new session where
+   the last one stopped. The first run in a project asks whether they go into git (default: no, kept locally and
+   hidden from git); the answer is kept per user in `~/.claude/matanmeshi/to-pr/projects.json`.
 3. **Execute** in a git worktree, by the orchestrator alone or with subagents, as the approved plan says.
    Every requirement needs a passing check.
 4. **Review**: code review, security review, spec compliance; at most 2 fix rounds.

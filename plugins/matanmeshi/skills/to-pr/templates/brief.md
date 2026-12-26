@@ -1,6 +1,6 @@
 # Brief: step <n>, <title>
 
-Run: <run-id>. Work in: <absolute worktree path>. Report to: specs/<run-id>/.work/<n>-report.md
+Run: <run-id>. Work in: <absolute worktree path>. Report to: <run folder absolute path>/.work/<n>-report.md
 
 ## Goal
 
