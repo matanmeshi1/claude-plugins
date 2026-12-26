@@ -1,0 +1,14 @@
+{
+  "name": "matanmeshi",
+  "owner": { "name": "Matan Meshi" },
+  "description": "Matan Meshi's Claude Code plugins.",
+  "plugins": [
+    {
+      "name": "matanmeshi",
+      "source": "./plugins/matanmeshi",
+      "description": "Engineering workflow skills: to-pr turns anything into a grilled spec, a resumable plan, and a reviewed, CI-green PR within a budget.",
+      "category": "engineering",
+      "keywords": ["workflow", "spec", "pull-request", "review", "budget"]
+    }
+  ]
+}
