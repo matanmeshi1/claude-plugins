@@ -50,3 +50,7 @@ python3 -m unittest discover -s plugins/matanmeshi/skills/to-pr/tests
 ```
 
 To try local changes: `/plugin marketplace add ~/dev/claude-plugins`, then install as above.
+
+## License and contributions
+
+MIT (see `LICENSE`). Pull requests are welcome; only the owner can approve and merge them.
