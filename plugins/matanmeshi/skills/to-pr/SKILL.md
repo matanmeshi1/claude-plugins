@@ -33,7 +33,8 @@ is the single source of truth: after a compaction, a resume or any doubt, re-rea
 1. Read the input. If it names a `specs/<folder>` with a `plan.md`, or is `resume`, this is a **resume**. Find the
    plan: in this repo's worktrees (`git worktree list`, then `specs/*/plan.md` in each), else on its branches
    (`git fetch origin`, then `git ls-tree -r --name-only <branch> specs/` for the branches named `to-pr/*`).
-   Keep those whose status isn't `done`, or the one named; several: ask which. Re-enter its worktree, recreating
+   A run is finished once its PR is merged or closed (`gh pr list --head to-pr/<run-id> --state all`), or its
+   plan says `done` (plans before format 2). Keep the unfinished ones, or the one named; several: ask which. Re-enter its worktree, recreating
    it when gone (`git worktree add .claude/worktrees/<run-id> <branch>`, then Phase 3's exclude and
    `EnterWorktree` steps). Print the marker (step 2), read `plan.md`'s "Resume here" note, and continue at the
    first unchecked step. A plan or spec from an older version of this skill (a lower `to-pr-plan` /
@@ -111,16 +112,25 @@ Done when: no review finding marked must-fix is open, and every finding is recor
 
 ## Phase 6: PR and CI
 
-Push, open the PR (or PRs in the spec's merge order) with the body described in
-[references/review-and-ci.md](references/review-and-ci.md), then work the CI loop there: at most 5 fix attempts,
-and stop at once on failures the branch didn't cause.
+Before the push that opens the PR, bring `plan.md` up to date in that push: status `ci`, every step up to the
+reviews checked, the budget table's actuals so far, and "Resume here" saying the PR is open (found by its branch,
+`to-pr/<run-id>`) and that the wrap-up goes in a PR comment. Push, open the PR (or PRs in the spec's merge order)
+with the body described in [references/review-and-ci.md](references/review-and-ci.md), then work the CI loop
+there: at most 5 fix attempts, and stop at once on failures the branch didn't cause.
+
+From here on, **every push is a change CI must check**: `plan.md` changes only inside a CI fix's own commit, and
+nothing is pushed once CI is green, so a push never re-runs CI or dismisses a review just to record progress.
 
 Done when: CI is green and no automated comment needs a fix, or the loop stopped for a recorded reason.
 
 ## Phase 7: wrap up
 
-1. Record the final cost (`cost.py report <run-id> --extra-usd <n>`) in `plan.md`, append the run's line to the
-   calibration log ([references/budget.md](references/budget.md)), set the plan's status to `done`, commit, push.
+This phase commits and pushes nothing (Phase 6).
+
+1. Post the wrap-up as a comment on the PR (`gh pr comment`): the final cost against the cap
+   (`cost.py report <run-id> --extra-usd <n>`) per phase, the CI attempts and how the loop ended, review findings
+   left as should-fix or dismissed, the pre-existing bugs, and the worktree's fate. Append the run's line to the
+   calibration log ([references/budget.md](references/budget.md)).
 2. Leave the worktree: `ExitWorktree` with `keep` (or `cd` back), then, if `git -C <worktree> status --porcelain`
    is empty and the branch has no unpushed commits, `git worktree remove <worktree>`. The branch stays.
    Otherwise keep it and say why in the report.
@@ -128,4 +138,5 @@ Done when: CI is green and no automated comment needs a fix, or the loop stopped
    and security outcome, CI's state, cost against cap, and the **pre-existing bugs** found on the way, each with
    a suggested next step (a ticket, a follow-up PR, or leave it, and why).
 
-Done when: the report is sent and `plan.md` on the remote branch says `done`.
+Done when: the report is sent, the wrap-up comment is on the PR, and the branch's last commit is the one CI
+last checked.

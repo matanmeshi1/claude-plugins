@@ -1,7 +1,7 @@
 ---
-to-pr-plan: 1
+to-pr-plan: 2
 run: <YYYY-MM-DD>_<short-name>
-status: executing | blocked | over-budget | reviewing | ci | done
+status: executing | blocked | over-budget | reviewing | ci
 branch: to-pr/<run-id>
 worktree: .claude/worktrees/<run-id>
 base: origin/<default-branch>
@@ -35,10 +35,11 @@ Cap: $<cap> (agreed <date>). External AI spend so far: $<n>.
 
 - [ ] 1. <step> · owner: <orchestrator | subagent model/effort> · rows: V1, V2 · est $<n> · commit: <sha>
 - [ ] 2. <…>
-- [ ] N-3. Full verification: every row below re-run on the final branch
-- [ ] N-2. Reviews (code, security, spec), at most 2 rounds
-- [ ] N-1. PR(s) opened, CI loop (at most 5 attempts)
-- [ ] N. Wrap-up: cost recorded, calibration line, worktree removed, report sent
+- [ ] N-2. Full verification: every row below re-run on the final branch
+- [ ] N-1. Reviews (code, security, spec), at most 2 rounds
+- [ ] N. PR(s) opened, CI loop (at most 5 attempts); the wrap-up is a PR comment, never a commit
+
+The run is finished when its PR is merged or closed; this file isn't updated for it.
 
 ## Verification
 
@@ -53,7 +54,9 @@ Cap: $<cap> (agreed <date>). External AI spend so far: $<n>.
 
 ## CI
 
-PR(s): <links, merge order>
+PR(s): found by branch `to-pr/<run-id>`; merge order: <order, when several>
+
+Each attempt's row goes into the fix's own commit; a loop that ends without a fix is recorded in the wrap-up comment.
 
 | Attempt | What failed | Cause | Fix (commit) | Result |
 |--------:|-------------|-------|--------------|--------|

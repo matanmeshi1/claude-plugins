@@ -36,10 +36,11 @@ open after that halt the run for the user. Record every finding and its outcome 
    (`gh pr view <pr> --comments`, `gh api repos/{owner}/{repo}/pulls/<pr>/comments`).
 2. Decide per failure or comment:
    - **Caused by the branch**: fix it through the execution loop, push. Each push that fixes something CI or a
-     bot reported is one **attempt**; record it in the plan's CI table.
+     bot reported is one **attempt**; record it in the plan's CI table in that same commit.
    - **Not caused by the branch**: the same failure on the default branch's latest run, infrastructure or
      runner errors, missing secrets, a flaky test that passes on re-run, a broken workflow: **stop the loop**,
-     record the evidence, and tell the user. Re-running a job once to tell flakiness from failure is allowed.
-   - **A bot's suggestion** that's wrong or out of scope: dismiss it with the reason in the plan, no reply.
+     put the evidence in the wrap-up comment (no commit), and tell the user. Re-running a job once to tell
+     flakiness from failure is allowed.
+   - **A bot's suggestion** that's wrong or out of scope: dismiss it, with the reason in the wrap-up comment.
 3. Stop after **5 attempts** even if red, and report. Human review comments are summarized for the user, not
    answered or acted on by the run.

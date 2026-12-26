@@ -29,7 +29,7 @@ Turns anything (text, a Jira or Trello ticket, a URL, files, an existing spec) i
    Every requirement needs a passing check.
 4. **Review**: code review, security review, spec compliance; at most 2 fix rounds.
 5. **PR and CI**: opened with the repo's PR rules; at most 5 CI fix attempts; it stops when CI itself is broken.
-   It never merges.
+   Once CI is green it pushes nothing more: the wrap-up (cost, findings) is a PR comment. It never merges.
 
 It asks you only to approve the spec, plan and budget, and when the budget would be passed, a step is blocked,
 or an action would reach beyond the branch and PR.

@@ -1,6 +1,6 @@
 {
   "name": "matanmeshi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Engineering workflow skills: to-pr turns anything into a grilled spec, a resumable plan, and a reviewed, CI-green PR within a budget.",
   "author": { "name": "Matan Meshi" },
   "license": "MIT",
